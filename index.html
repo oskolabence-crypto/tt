@@ -1,0 +1,1460 @@
+<!DOCTYPE html>
+<html lang="hu">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0" />
+  <title>Tanyasi Gazdaságirányító Rendszer</title>
+  <style>
+    :root {
+      --bg: #f4f6f3;
+      --surface: #ffffff;
+      --surface-alt: #f8faf7;
+      --border: #d7dfd5;
+      --text: #1d2921;
+      --muted: #5a6b5f;
+      --green-dark: #254732;
+      --green: #3b6e4c;
+      --green-light: #e8f2eb;
+      --terra: #9e472a;
+      --terra-light: #faeee9;
+      --amber: #9a6318;
+      --amber-light: #fdf4e3;
+      --plum: #6d3647;
+      --plum-light: #f6ecef;
+      --slate: #2c4657;
+      --red: #b42318;
+      --red-light: #fef3f2;
+      --radius: 10px;
+      --shadow: 0 2px 8px rgba(29, 41, 33, 0.06);
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.45;
+      padding-bottom: 48px;
+    }
+    header {
+      background: linear-gradient(135deg, var(--green-dark), var(--green));
+      color: #fff;
+      padding: 14px 16px;
+      position: sticky;
+      top: 0;
+      z-index: 40;
+      box-shadow: 0 2px 10px rgba(0,0,0,0.14);
+    }
+    .header-inner {
+      max-width: 1280px;
+      margin: 0 auto;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+    .brand h1 {
+      margin: 0;
+      font-size: 1.15rem;
+      letter-spacing: 0.2px;
+    }
+    .brand p {
+      margin: 2px 0 0;
+      font-size: 0.78rem;
+      opacity: 0.86;
+    }
+    .header-actions {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+    }
+    .sync-pill {
+      border: 1px solid rgba(255,255,255,0.35);
+      background: rgba(255,255,255,0.14);
+      color: #fff;
+      padding: 6px 12px;
+      border-radius: 999px;
+      font-size: 0.82rem;
+      font-weight: 600;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      transition: background 0.15s;
+    }
+    .sync-pill:hover { background: rgba(255,255,255,0.24); }
+    .sync-pill.connected { background: #1d6f42; border-color: #86efac; }
+    .sync-pill.saving { background: #92400e; border-color: #fde68a; }
+    .sync-pill.error { background: #991b1b; border-color: #fca5a5; }
+
+    nav.tabs {
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+      overflow-x: auto;
+      white-space: nowrap;
+      padding: 0 12px;
+    }
+    .tabs-inner {
+      max-width: 1280px;
+      margin: 0 auto;
+      display: flex;
+      gap: 4px;
+    }
+    .tab-btn {
+      border: none;
+      background: transparent;
+      padding: 12px 14px;
+      font-size: 0.88rem;
+      font-weight: 600;
+      color: var(--muted);
+      cursor: pointer;
+      border-bottom: 3px solid transparent;
+      transition: all 0.15s;
+    }
+    .tab-btn:hover { color: var(--text); background: var(--surface-alt); }
+    .tab-btn.active {
+      color: var(--green-dark);
+      border-bottom-color: var(--green);
+    }
+
+    main {
+      max-width: 1280px;
+      margin: 16px auto;
+      padding: 0 12px;
+    }
+    .tab-panel { display: none; }
+    .tab-panel.active { display: block; }
+
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+      gap: 12px;
+      margin-bottom: 18px;
+    }
+    .kpi-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 14px;
+      box-shadow: var(--shadow);
+      border-left: 4px solid var(--green);
+    }
+    .kpi-card.terra { border-left-color: var(--terra); }
+    .kpi-card.amber { border-left-color: var(--amber); }
+    .kpi-card.plum { border-left-color: var(--plum); }
+    .kpi-label {
+      font-size: 0.78rem;
+      color: var(--muted);
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.3px;
+    }
+    .kpi-val {
+      font-size: 1.45rem;
+      font-weight: 700;
+      margin: 4px 0 2px;
+      color: var(--text);
+    }
+    .kpi-sub {
+      font-size: 0.78rem;
+      color: var(--muted);
+    }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 14px;
+      margin-bottom: 16px;
+      box-shadow: var(--shadow);
+    }
+    .card-header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 12px;
+      padding-bottom: 8px;
+      border-bottom: 1px solid var(--border);
+    }
+    .card-header h2 {
+      margin: 0;
+      font-size: 1.02rem;
+      color: var(--green-dark);
+    }
+    .sub-tabs {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-bottom: 14px;
+    }
+    .sub-btn {
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+      padding: 6px 12px;
+      border-radius: 6px;
+      font-size: 0.84rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .sub-btn.active {
+      background: var(--green-dark);
+      color: #fff;
+      border-color: var(--green-dark);
+    }
+
+    .btn {
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+      padding: 7px 12px;
+      border-radius: 6px;
+      font-size: 0.83rem;
+      font-weight: 600;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+    }
+    .btn:hover { background: var(--surface-alt); }
+    .btn-primary {
+      background: var(--green);
+      color: #fff;
+      border-color: var(--green);
+    }
+    .btn-primary:hover { background: var(--green-dark); }
+    .btn-danger {
+      color: var(--red);
+      border-color: #fecaca;
+      background: var(--red-light);
+      padding: 4px 8px;
+      font-size: 0.78rem;
+    }
+
+    .table-wrap {
+      overflow-x: auto;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+    }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.85rem;
+      min-width: 680px;
+    }
+    th {
+      background: var(--slate);
+      color: #fff;
+      font-weight: 600;
+      text-align: left;
+      padding: 8px 9px;
+      white-space: nowrap;
+    }
+    td {
+      padding: 6px 8px;
+      border-bottom: 1px solid var(--border);
+      vertical-align: middle;
+    }
+    tr:nth-child(even) td { background: var(--surface-alt); }
+    tr.total-row td {
+      background: #e7ede8;
+      font-weight: 700;
+      border-top: 2px solid var(--green-dark);
+    }
+    input[type="text"], input[type="number"], input[type="date"], select, textarea {
+      width: 100%;
+      padding: 5px 7px;
+      border: 1px solid #cbd5ce;
+      border-radius: 5px;
+      font-size: 0.84rem;
+      background: #fffef5;
+      color: var(--text);
+      font-family: inherit;
+    }
+    input[type="number"] { text-align: right; min-width: 68px; }
+    input[type="date"] { min-width: 124px; }
+    select { min-width: 115px; }
+    input:focus, select:focus, textarea:focus {
+      outline: none;
+      border-color: var(--green);
+      background: #fff;
+    }
+
+    .num { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
+    .center { text-align: center; }
+    .badge {
+      display: inline-block;
+      padding: 2px 8px;
+      border-radius: 999px;
+      font-size: 0.75rem;
+      font-weight: 700;
+      white-space: nowrap;
+    }
+    .badge-ok { background: #dcfce7; color: #166534; }
+    .badge-warn { background: #fef3c7; color: #92400e; }
+    .badge-crit { background: #fee2e2; color: #991b1b; }
+
+    /* Modal */
+    .modal-backdrop {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 18, 0.55);
+      z-index: 100;
+      align-items: center;
+      justify-content: center;
+      padding: 14px;
+    }
+    .modal-backdrop.open { display: flex; }
+    .modal {
+      background: var(--surface);
+      border-radius: 12px;
+      max-width: 620px;
+      width: 100%;
+      max-height: 90vh;
+      overflow-y: auto;
+      padding: 18px;
+      box-shadow: 0 12px 32px rgba(0,0,0,0.25);
+    }
+    .modal h3 { margin: 0 0 8px; color: var(--green-dark); }
+    .code-box {
+      background: #1e2923;
+      color: #e2f1e7;
+      padding: 10px;
+      border-radius: 8px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 0.76rem;
+      max-height: 180px;
+      overflow: auto;
+      white-space: pre;
+      margin: 8px 0;
+    }
+    .status-msg {
+      padding: 9px 12px;
+      border-radius: 7px;
+      font-size: 0.84rem;
+      margin-top: 10px;
+      display: none;
+    }
+    .status-msg.show { display: block; }
+    .status-msg.ok { background: #dcfce7; color: #166534; border: 1px solid #86efac; }
+    .status-msg.err { background: #fee2e2; color: #991b1b; border: 1px solid #fca5a5; }
+    .hint { font-size: 0.8rem; color: var(--muted); }
+  </style>
+</head>
+<body>
+
+<header>
+  <div class="header-inner">
+    <div class="brand">
+      <h1>🏡 Tanyasi Gazdaságirányító Rendszer</h1>
+      <p>Állattenyésztés • Biointenzív Kertészet • Feldolgozás • Google Táblázat Szinkron</p>
+    </div>
+    <div class="header-actions">
+      <button id="syncPill" class="sync-pill" onclick="openCloudModal()">⚪ Helyi mód (Felhő beállítás)</button>
+      <button class="sync-pill" onclick="manualPull()" title="Friss adatok letöltése a Google Táblázatból">🔄 Frissítés</button>
+    </div>
+  </div>
+</header>
+
+<nav class="tabs">
+  <div class="tabs-inner">
+    <button class="tab-btn active" data-tab="dash" onclick="switchTab('dash')">📊 Áttekintés</button>
+    <button class="tab-btn" data-tab="livestock" onclick="switchTab('livestock')">🐄 Állattenyésztés</button>
+    <button class="tab-btn" data-tab="garden" onclick="switchTab('garden')">🌱 Kertészet (52 ágyás)</button>
+    <button class="tab-btn" data-tab="processing" onclick="switchTab('processing')">🧀 Feldolgozás</button>
+    <button class="tab-btn" data-tab="backup" onclick="switchTab('backup')">💾 Mentés & Felhő</button>
+  </div>
+</nav>
+
+<main>
+  <!-- TAB 1: DASHBOARD -->
+  <section id="tab-dash" class="tab-panel active">
+    <div class="kpi-grid" id="dashKpis"></div>
+
+    <div class="card">
+      <div class="card-header">
+        <h2>🌾 Éves takarmányigény (2026 vs. 2027) és aktuális raktárkészlet</h2>
+      </div>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Alapanyag</th>
+              <th class="num">2026 igény (kg)</th>
+              <th class="num">2027 igény (kg)</th>
+              <th class="num">Aktuális készlet (kg)</th>
+              <th class="num">Ellátottság (2026)</th>
+              <th class="center">Státusz</th>
+            </tr>
+          </thead>
+          <tbody id="dashFeedBody"></tbody>
+        </table>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-header">
+        <h2>🧀 Érlelés alatt lévő és raktáron lévő feldolgozott tételek</h2>
+      </div>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Tételszám</th>
+              <th>Dátum</th>
+              <th>Késztermék</th>
+              <th class="num">Kész mennyiség</th>
+              <th class="num">Kihozatal</th>
+              <th class="center">Státusz</th>
+              <th>Megjegyzés</th>
+            </tr>
+          </thead>
+          <tbody id="dashProcBody"></tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
+  <!-- TAB 2: LIVESTOCK -->
+  <section id="tab-livestock" class="tab-panel">
+    <div class="sub-tabs">
+      <button class="sub-btn active" data-sub="ls-2026" onclick="switchSub('livestock','ls-2026')">🐄 2026 Aktuális állomány</button>
+      <button class="sub-btn" data-sub="ls-2027" onclick="switchSub('livestock','ls-2027')">📅 2027 Tervező</button>
+      <button class="sub-btn" data-sub="ls-recipes" onclick="switchSub('livestock','ls-recipes')">⚖️ 100 kg-os Abrakreceptek</button>
+      <button class="sub-btn" data-sub="ls-inv" onclick="switchSub('livestock','ls-inv')">🌾 Termény Leltár</button>
+      <button class="sub-btn" data-sub="ls-prod" onclick="switchSub('livestock','ls-prod')">🥛 Napi Termelés (Tej / Tojás)</button>
+    </div>
+
+    <div id="ls-2026" class="sub-panel"></div>
+    <div id="ls-2027" class="sub-panel" style="display:none;"></div>
+    <div id="ls-recipes" class="sub-panel" style="display:none;"></div>
+    <div id="ls-inv" class="sub-panel" style="display:none;"></div>
+    <div id="ls-prod" class="sub-panel" style="display:none;"></div>
+  </section>
+
+  <!-- TAB 3: GARDEN -->
+  <section id="tab-garden" class="tab-panel">
+    <div class="sub-tabs">
+      <button class="sub-btn active" data-sub="gd-plan" onclick="switchSub('garden','gd-plan')">🗺️ 52 Ágyásos Vetésterv (2027)</button>
+      <button class="sub-btn" data-sub="gd-log" onclick="switchSub('garden','gd-log')">🛠️ Ágyás Munka- és Inputnapló</button>
+      <button class="sub-btn" data-sub="gd-inv" onclick="switchSub('garden','gd-inv')">📦 Kertészeti Leltár</button>
+      <button class="sub-btn" data-sub="gd-harv" onclick="switchSub('garden','gd-harv')">🧺 Szüreti Napló</button>
+    </div>
+
+    <div id="gd-plan" class="sub-panel"></div>
+    <div id="gd-log" class="sub-panel" style="display:none;"></div>
+    <div id="gd-inv" class="sub-panel" style="display:none;"></div>
+    <div id="gd-harv" class="sub-panel" style="display:none;"></div>
+  </section>
+
+  <!-- TAB 4: PROCESSING -->
+  <section id="tab-processing" class="tab-panel">
+    <div class="card">
+      <div class="card-header">
+        <h2>🧀 Feldolgozás – Gyártási, Kihozatali és Érlelési Napló</h2>
+        <button class="btn btn-primary" onclick="addProcessingRow()">+ Új gyártási tétel</button>
+      </div>
+      <p class="hint" style="margin-top:0;">Tejfeldolgozás (sajt, túró, vaj, joghurt, parenyica), füstölt húsáru és tartósítás követése automatikus kihozatal-számítással.</p>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Tételszám</th>
+              <th>Dátum</th>
+              <th>Kategória</th>
+              <th>Alapanyag</th>
+              <th class="num">Alap. menny.</th>
+              <th>Me.</th>
+              <th>Késztermék neve</th>
+              <th class="num">Kész menny.</th>
+              <th>Me.</th>
+              <th class="num">Kihozatal %</th>
+              <th class="num">Alap / 1 kész</th>
+              <th>Státusz</th>
+              <th class="num">Raktáron</th>
+              <th>Érlelés / Recept megjegyzés</th>
+              <th></th>
+            </tr>
+          </thead>
+          <tbody id="procBody"></tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
+  <!-- TAB 5: BACKUP & CLOUD -->
+  <section id="tab-backup" class="tab-panel">
+    <div class="card">
+      <div class="card-header">
+        <h2>☁️ Automatikus szinkronizálás Google Táblázattal</h2>
+      </div>
+      <p class="hint">Ha beállítod a Google Apps Script webcímedet, minden módosítás 1,5 másodpercen belül automatikusan elmentődik a Google Táblázatodba, és minden telefonodon/gépeden ugyanazt látod.</p>
+      <div style="display:flex; flex-wrap:wrap; gap:8px; margin-bottom:10px;">
+        <button class="btn btn-primary" onclick="openCloudModal()">⚙️ Google Táblázat link megadása / tesztelése</button>
+        <button class="btn" onclick="copyScriptCode()">📋 Apps Script kód másolása</button>
+        <button class="btn" onclick="copyShareLink()">🔗 Megosztható link másolása (másik telefonra)</button>
+      </div>
+      <div id="backupCloudInfo" class="hint"></div>
+    </div>
+
+    <div class="card">
+      <div class="card-header">
+        <h2>💾 Helyi JSON biztonsági mentés és visszaállítás</h2>
+      </div>
+      <div style="display:flex; flex-wrap:wrap; gap:8px;">
+        <button class="btn" onclick="exportJson()">📥 Teljes adatbázis letöltése (.json)</button>
+        <label class="btn" style="cursor:pointer;">
+          📤 Mentés visszatöltése (.json)
+          <input type="file" accept=".json" style="display:none;" onchange="importJson(event)" />
+        </label>
+        <button class="btn btn-danger" onclick="resetDefaults()">⚠️ Alapértelmezett mintaadatok visszaállítása</button>
+      </div>
+    </div>
+  </section>
+</main>
+
+<!-- CLOUD SETTINGS MODAL -->
+<div id="cloudModal" class="modal-backdrop" onclick="if(event.target===this) closeCloudModal()">
+  <div class="modal">
+    <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px;">
+      <h3>☁️ Google Táblázat Felhő Szinkron Beállítása</h3>
+      <button class="btn" onclick="closeCloudModal()">✕</button>
+    </div>
+    <p class="hint">1. Nyiss egy üres Google Táblázatot (<b>sheets.new</b>) → <b>Bővítmények → Apps Script</b>.<br>
+    2. Másold be az alábbi kódot, mentsd el, majd: <b>Közzététel → Új közzététel → Webalkalmazás → Hozzáférés: Bárki</b>.<br>
+    3. A kapott <b>.../exec</b> linket illeszd be ide:</p>
+
+    <label style="font-size:0.84rem; font-weight:700; display:block; margin:10px 0 4px;">Google Apps Script Webalkalmazás URL (/exec):</label>
+    <input type="text" id="scriptUrlInput" placeholder="https://script.google.com/macros/s/.../exec" />
+
+    <div style="display:flex; flex-wrap:wrap; gap:8px; margin-top:12px;">
+      <button class="btn btn-primary" onclick="saveAndTestCloud()">💾 Mentés és kapcsolat tesztelése</button>
+      <button class="btn" onclick="copyScriptCode()">📋 Apps Script kód másolása</button>
+      <button class="btn btn-danger" onclick="disconnectCloud()">Leválasztás</button>
+    </div>
+
+    <div id="modalStatus" class="status-msg"></div>
+
+    <details style="margin-top:14px;">
+      <summary style="cursor:pointer; font-size:0.84rem; font-weight:600; color:var(--green-dark);">Apps Script kód megtekintése</summary>
+      <div class="code-box" id="appsScriptCodeBox"></div>
+    </details>
+  </div>
+</div>
+
+<script>
+const APPS_SCRIPT_SOURCE = `const SHEET_NAME = "TanyaAdatok";
+const CHUNK_SIZE = 40000;
+
+function getOrCreateSheet() {
+  const ss = SpreadsheetApp.getActiveSpreadsheet();
+  let sheet = ss.getSheetByName(SHEET_NAME);
+  if (!sheet) {
+    sheet = ss.getSheets()[0];
+    sheet.setName(SHEET_NAME);
+  }
+  return sheet;
+}
+
+function doGet() {
+  const sheet = getOrCreateSheet();
+  const lastRow = sheet.getLastRow();
+  let jsonStr = "{}";
+
+  if (lastRow >= 1) {
+    const values = sheet.getRange(1, 1, lastRow, 1).getValues();
+    const joined = values.map(r => String(r[0] || "")).join("");
+    if (joined) jsonStr = joined;
+  }
+
+  return ContentService
+    .createTextOutput(jsonStr)
+    .setMimeType(ContentService.MimeType.JSON);
+}
+
+function doPost(e) {
+  try {
+    const raw = (e && e.postData && e.postData.contents) ? e.postData.contents : "{}";
+    const sheet = getOrCreateSheet();
+    sheet.clearContents();
+
+    const chunks = [];
+    for (let i = 0; i < raw.length; i += CHUNK_SIZE) {
+      chunks.push([raw.substring(i, i + CHUNK_SIZE)]);
+    }
+    if (chunks.length === 0) chunks.push(["{}"]);
+
+    const range = sheet.getRange(1, 1, chunks.length, 1);
+    range.setNumberFormat("@");
+    range.setValues(chunks);
+
+    sheet.getRange("B1").setValue("Utolsó mentés:");
+    sheet.getRange("C1").setValue(new Date());
+
+    return ContentService
+      .createTextOutput(JSON.stringify({ status: "ok", updatedAt: new Date().toISOString() }))
+      .setMimeType(ContentService.MimeType.JSON);
+  } catch (err) {
+    return ContentService
+      .createTextOutput(JSON.stringify({ status: "error", message: err.toString() }))
+      .setMimeType(ContentService.MimeType.JSON);
+  }
+}`;
+
+document.getElementById("appsScriptCodeBox").textContent = APPS_SCRIPT_SOURCE;
+
+const INGREDIENTS = [
+  "Kukorica", "Árpa", "Búza", "Borsó", "Napraforgódara",
+  "CGF (kukoricaglutén)", "Búzakorpa", "Szójadara", "Premix / Ásványi",
+  "Lucernaszéna (szálas)", "Réti széna (szálas)"
+];
+
+function getDefaultState() {
+  return {
+    updatedAt: new Date().toISOString(),
+    haySplitLucerne: 65,
+    recipes: [
+      { code: "MARHA_CGF", name: "Szarvasmarha (CGF-es)", pct: [42, 22, 10, 0, 10, 12, 0, 0, 4] },
+      { code: "MARHA_KORPA", name: "Szarvasmarha (Búzakorpás)", pct: [45, 20, 10, 0, 11, 0, 10, 0, 4] },
+      { code: "SERTES_BORSO", name: "Sertés (Szójamentes/Borsós)", pct: [35, 32, 12, 14, 4, 0, 0, 0, 3] },
+      { code: "SERTES_SZOJA", name: "Sertés (Szójás)", pct: [38, 32, 12, 0, 3, 0, 0, 12, 3] },
+      { code: "BAROMFI_TOJO", name: "Baromfi (Vegyes / Tojó)", pct: [45, 10, 22, 8, 8, 0, 0, 0, 7] },
+      { code: "KECSKE", name: "Kecske abrak", pct: [40, 35, 10, 5, 6, 0, 0, 0, 4] }
+    ],
+    animals2026: [
+      { species: "Szarvasmarha", name: "Tejelő tehenek (Masni, Pántlika)", stage: "Tejelő", count: 2, from: "2026-01-01", to: "2026-10-31", grain: 5.0, forage: 14.0, recipe: "MARHA_CGF" },
+      { species: "Szarvasmarha", name: "Szárazon álló tehenek", stage: "Szárazon álló", count: 2, from: "2026-11-01", to: "2026-12-31", grain: 1.5, forage: 13.0, recipe: "MARHA_KORPA" },
+      { species: "Szarvasmarha", name: "Új tehén + borjak / üsző", stage: "Borjú / Növendék", count: 3, from: "2026-01-01", to: "2026-12-31", grain: 2.5, forage: 8.0, recipe: "MARHA_CGF" },
+      { species: "Sertés", name: "Hízó sertések (1. turnus)", stage: "Hízó", count: 4, from: "2026-01-01", to: "2026-08-31", grain: 2.8, forage: 0, recipe: "SERTES_BORSO" },
+      { species: "Sertés", name: "Malac / Süldő (2. turnus)", stage: "Malac / Süldő", count: 4, from: "2026-09-01", to: "2026-12-31", grain: 1.6, forage: 0, recipe: "SERTES_BORSO" },
+      { species: "Kecske", name: "Fejős / legelő kecskék", stage: "Felnőtt", count: 4, from: "2026-01-01", to: "2026-12-31", grain: 0.5, forage: 2.2, recipe: "KECSKE" },
+      { species: "Baromfi", name: "Tyúkok és kacsák (vegyes)", stage: "Tojó / Felnőtt", count: 100, from: "2026-01-01", to: "2026-12-31", grain: 0.13, forage: 0, recipe: "BAROMFI_TOJO" }
+    ],
+    animals2027: [
+      { species: "Szarvasmarha", name: "Tejelő tehenek (3 fejős)", stage: "Tejelő", count: 3, from: "2027-01-01", to: "2027-10-31", grain: 5.0, forage: 14.0, recipe: "MARHA_CGF" },
+      { species: "Szarvasmarha", name: "Szárazon álló tehenek", stage: "Szárazon álló", count: 3, from: "2027-11-01", to: "2027-12-31", grain: 1.5, forage: 13.0, recipe: "MARHA_KORPA" },
+      { species: "Szarvasmarha", name: "Borjak / Növendék", stage: "Borjú / Növendék", count: 3, from: "2027-01-01", to: "2027-12-31", grain: 2.5, forage: 8.0, recipe: "MARHA_CGF" },
+      { species: "Sertés", name: "Hízó sertések", stage: "Hízó", count: 4, from: "2027-01-01", to: "2027-12-31", grain: 2.4, forage: 0, recipe: "SERTES_BORSO" },
+      { species: "Kecske", name: "Fejős / legelő kecskék", stage: "Felnőtt", count: 4, from: "2027-01-01", to: "2027-12-31", grain: 0.5, forage: 2.2, recipe: "KECSKE" },
+      { species: "Baromfi", name: "Tyúkok és kacsák", stage: "Tojó / Felnőtt", count: 100, from: "2027-01-01", to: "2027-12-31", grain: 0.13, forage: 0, recipe: "BAROMFI_TOJO" }
+    ],
+    feedStock: [
+      { name: "Kukorica", opening: 1200, bought: 1000, used: 0 },
+      { name: "Árpa", opening: 900, bought: 500, used: 0 },
+      { name: "Búza", opening: 600, bought: 0, used: 0 },
+      { name: "Borsó", opening: 350, bought: 0, used: 0 },
+      { name: "Napraforgódara", opening: 250, bought: 0, used: 0 },
+      { name: "CGF (kukoricaglutén)", opening: 300, bought: 400, used: 0 },
+      { name: "Búzakorpa", opening: 150, bought: 0, used: 0 },
+      { name: "Szójadara", opening: 0, bought: 0, used: 0 },
+      { name: "Premix / Ásványi", opening: 80, bought: 50, used: 0 },
+      { name: "Lucernaszéna (szálas)", opening: 4500, bought: 0, used: 0 },
+      { name: "Réti széna (szálas)", opening: 2500, bought: 0, used: 0 }
+    ],
+    animalProd: [
+      { date: "2026-12-01", masni: 16.5, pantlika: 14.0, ujtehen: 12.0, kecske: 2.5, tyuktojas: 28, kacsatojas: 6, note: "Reggeli + esti fejés" },
+      { date: "2026-12-02", masni: 17.0, pantlika: 14.5, ujtehen: 12.5, kecske: 2.5, tyuktojas: 31, kacsatojas: 5, note: "" },
+      { date: "2026-12-03", masni: 16.0, pantlika: 14.0, ujtehen: 13.0, kecske: 2.0, tyuktojas: 29, kacsatojas: 7, note: "" }
+    ],
+    gardenPlan: [
+      { bed: "T1-01..06", area: "1. Terület (18×36m – 16m)", count: 6, len: 16, wid: 0.75, type: "Főkultúra", crop: "Paradicsom & koktélparadicsom", sow: "2027-05-10", harv: "2027-07-15", end: "2027-10-10", drip: 2, comp: 12 },
+      { bed: "T1-07..11", area: "1. Terület (18×36m – 16m)", count: 5, len: 16, wid: 0.75, type: "Főkultúra", crop: "Paprika & padlizsán", sow: "2027-05-15", harv: "2027-07-20", end: "2027-10-10", drip: 2, comp: 12 },
+      { bed: "T1-12..16", area: "1. Terület (18×36m – 16m)", count: 5, len: 16, wid: 0.75, type: "Főkultúra", crop: "Sárgarépa & petrezselyem", sow: "2027-03-20", harv: "2027-06-20", end: "2027-10-20", drip: 3, comp: 6 },
+      { bed: "T1-17..21", area: "1. Terület (18×36m – 16m)", count: 5, len: 16, wid: 0.75, type: "Főkultúra", crop: "Vöröshagyma & fokhagyma", sow: "2027-03-15", harv: "2027-07-10", end: "2027-07-25", drip: 3, comp: 8 },
+      { bed: "T1-17..21 (2.)", area: "1. Terület (18×36m – 16m)", count: 5, len: 16, wid: 0.75, type: "Másodvetemény", crop: "Spenót, sóska, őszi saláta, rukkola", sow: "2027-08-15", harv: "2027-09-25", end: "2027-11-20", drip: 3, comp: 6 },
+      { bed: "T1-22..27", area: "1. Terület (18×36m – 16m)", count: 6, len: 16, wid: 0.75, type: "Főkultúra", crop: "Káposzta, karfiol, karalábé, kelbimbó", sow: "2027-04-10", harv: "2027-06-25", end: "2027-10-30", drip: 2, comp: 12 },
+      { bed: "T2-01..08", area: "2. Terület (16×30m – 14m)", count: 8, len: 14, wid: 0.75, type: "Főkultúra", crop: "Zöldbab (bokor és futó kukoricával)", sow: "2027-05-05", harv: "2027-07-05", end: "2027-09-15", drip: 2, comp: 6 },
+      { bed: "T2-09..14", area: "2. Terület (16×30m – 14m)", count: 6, len: 14, wid: 0.75, type: "Főkultúra", crop: "Zöldborsó", sow: "2027-03-10", harv: "2027-05-25", end: "2027-06-20", drip: 2, comp: 5 },
+      { bed: "T2-09..14 (2.)", area: "2. Terület (16×30m – 14m)", count: 6, len: 14, wid: 0.75, type: "Másodvetemény", crop: "Cukkini & kapor", sow: "2027-06-25", harv: "2027-08-05", end: "2027-10-05", drip: 2, comp: 10 },
+      { bed: "T2-15..22", area: "2. Terület (16×30m – 14m)", count: 8, len: 14, wid: 0.75, type: "Főkultúra", crop: "Édesburgonya, sütőtök, dinnye", sow: "2027-05-15", harv: "2027-08-15", end: "2027-10-15", drip: 2, comp: 10 },
+      { bed: "T2-23..25", area: "2. Terület (16×30m – 14m)", count: 3, len: 14, wid: 0.75, type: "Főkultúra", crop: "Korai burgonya", sow: "2027-03-25", harv: "2027-06-20", end: "2027-07-05", drip: 2, comp: 10 },
+      { bed: "T2-23..25 (2.)", area: "2. Terület (16×30m – 14m)", count: 3, len: 14, wid: 0.75, type: "Másodvetemény", crop: "Cékla", sow: "2027-07-10", harv: "2027-09-25", end: "2027-11-05", drip: 3, comp: 6 }
+    ],
+    gardenLog: [
+      { date: "2026-11-15", bed: "T1-01..06", work: "Komposzthordás", hours: 2.5, item: "Komposzt", qty: 400, note: "Saját érett komposzt, őszi takarás" },
+      { date: "2026-11-18", bed: "T2-23..25", work: "Mulcsozás", hours: 1.5, item: "Szalma / Mulcs", qty: 3, note: "Mélymulcs előkészítés burgonyának" }
+    ],
+    gardenInv: [
+      { name: "Komposzt", unit: "L", opening: 4000, bought: 0, min: 1000 },
+      { name: "Szalma / Mulcs", unit: "bála", opening: 25, bought: 0, min: 5 },
+      { name: "Istállótrágya", unit: "kg", opening: 2000, bought: 0, min: 500 },
+      { name: "Palántaföld", unit: "L", opening: 200, bought: 0, min: 100 },
+      { name: "Csepegtető szalag", unit: "m", opening: 1500, bought: 500, min: 500 },
+      { name: "Vetőmag (csomag)", unit: "csomag", opening: 35, bought: 15, min: 10 },
+      { name: "Bio növényvédő / Csalánlé", unit: "L", opening: 20, bought: 0, min: 5 }
+    ],
+    gardenHarvest: [
+      { date: "2026-07-15", crop: "Paradicsom", qty: 18.5, unit: "kg", note: "Nyári csúcsszüret" },
+      { date: "2026-09-20", crop: "Cékla", qty: 15.0, unit: "kg", note: "Őszi tárolási tétel" }
+    ],
+    processing: [
+      { batch: "FD-2026-001", date: "2026-11-20", cat: "Tejfeldolgozás", raw: "Nyers tehéntej", rawQty: 30, rawUnit: "L", prod: "Trappista sajt (félkemény)", prodQty: 3.1, prodUnit: "kg", status: "Érlelés alatt", stock: 3.1, note: "Pince 12°C, készre érés: 2026.12.20" },
+      { batch: "FD-2026-002", date: "2026-12-02", cat: "Tejfeldolgozás", raw: "Nyers tehéntej", rawQty: 25, rawUnit: "L", prod: "Füstölt parenyica", prodQty: 2.4, prodUnit: "kg", status: "Kész / Raktáron", stock: 1.2, note: "Bükkfa hideg füst, 6 tekercs" },
+      { batch: "FD-2026-003", date: "2026-12-04", cat: "Tejfeldolgozás", raw: "Nyers tehéntej", rawQty: 15, rawUnit: "L", prod: "Görög joghurt + kefir", prodQty: 12.0, prodUnit: "L", status: "Értékesítve", stock: 0, note: "Heti kosár előfizetőknek" },
+      { batch: "FD-2026-004", date: "2026-11-28", cat: "Húsfeldolgozás", raw: "Sertéshús (vegyes)", rawQty: 20, rawUnit: "kg", prod: "Füstölt házi kolbász", prodQty: 14.5, prodUnit: "kg", status: "Érlelés alatt", stock: 14.5, note: "Szikkasztás + hideg füstölés" }
+    ]
+  };
+}
+
+let state = getDefaultState();
+let scriptUrl = "";
+let saveTimer = null;
+
+// Support URL parameter ?url=... so another phone opens directly linked!
+function initStorage() {
+  try {
+    const params = new URLSearchParams(window.location.search);
+    const paramUrl = params.get("url");
+    if (paramUrl && paramUrl.startsWith("https://script.google.com/")) {
+      scriptUrl = paramUrl.trim();
+      localStorage.setItem("tanya_script_url", scriptUrl);
+    } else {
+      scriptUrl = localStorage.getItem("tanya_script_url") || "";
+    }
+    const cached = localStorage.getItem("tanya_state_v2");
+    if (cached) {
+      const parsed = JSON.parse(cached);
+      if (parsed && parsed.animals2026) {
+        state = Object.assign(getDefaultState(), parsed);
+      }
+    }
+  } catch (e) {}
+}
+
+function setSyncBadge(mode, text) {
+  const pill = document.getElementById("syncPill");
+  pill.className = "sync-pill " + (mode || "");
+  pill.textContent = text;
+  const info = document.getElementById("backupCloudInfo");
+  if (info) {
+    info.textContent = scriptUrl
+      ? "Csatlakoztatott Google Script cím: " + scriptUrl
+      : "Jelenleg nincs megadva Google Script link (csak helyi böngésző-mentés fut).";
+  }
+}
+
+function scheduleSave() {
+  state.updatedAt = new Date().toISOString();
+  try {
+    localStorage.setItem("tanya_state_v2", JSON.stringify(state));
+  } catch (e) {}
+
+  if (!scriptUrl) {
+    setSyncBadge("", "⚪ Helyi mód (Felhő beállítás)");
+    return;
+  }
+
+  setSyncBadge("saving", "🟡 Mentés a felhőbe...");
+  clearTimeout(saveTimer);
+  saveTimer = setTimeout(async () => {
+    try {
+      const res = await fetch(scriptUrl, {
+        method: "POST",
+        headers: { "Content-Type": "text/plain;charset=utf-8" },
+        body: JSON.stringify(state)
+      });
+      const data = await res.json();
+      if (data && data.status === "ok") {
+        const t = new Date().toLocaleTimeString("hu-HU", { hour: "2-digit", minute: "2-digit", second: "2-digit" });
+        setSyncBadge("connected", "🟢 Felhő mentve (" + t + ")");
+      } else {
+        setSyncBadge("error", "🔴 Mentési hiba");
+      }
+    } catch (err) {
+      setSyncBadge("error", "🔴 Nincs net / Szinkron hiba");
+    }
+  }, 1500);
+}
+
+async function manualPull(silent = false) {
+  if (!scriptUrl) {
+    if (!silent) openCloudModal();
+    return;
+  }
+  setSyncBadge("saving", "🟡 Letöltés...");
+  try {
+    const res = await fetch(scriptUrl);
+    const remote = await res.json();
+    if (remote && remote.animals2026) {
+      state = Object.assign(getDefaultState(), remote);
+      try { localStorage.setItem("tanya_state_v2", JSON.stringify(state)); } catch (e) {}
+      renderAll();
+      const t = new Date().toLocaleTimeString("hu-HU", { hour: "2-digit", minute: "2-digit" });
+      setSyncBadge("connected", "🟢 Felhő szinkron aktív (" + t + ")");
+    } else {
+      // Empty sheet -> push initial state so sheet is initialized
+      setSyncBadge("connected", "🟢 Felhő csatlakozva (üres tábla)");
+      scheduleSave();
+    }
+  } catch (e) {
+    setSyncBadge("error", "🔴 Nem érhető el a Google Táblázat");
+  }
+}
+
+// Calculations
+function calcDays(fromStr, toStr) {
+  if (!fromStr || !toStr) return 0;
+  const a = new Date(fromStr + "T00:00:00");
+  const b = new Date(toStr + "T00:00:00");
+  if (isNaN(a) || isNaN(b) || b < a) return 0;
+  return Math.round((b - a) / 86400000) + 1;
+}
+
+function calcLivestockSummary(list) {
+  let totalHead = 0, dailyGrain = 0, dailyForage = 0, yrGrain = 0, yrForage = 0;
+  const byRecipe = {};
+  state.recipes.forEach(r => byRecipe[r.code] = 0);
+
+  list.forEach(row => {
+    const days = calcDays(row.from, row.to);
+    const c = Number(row.count) || 0;
+    const dg = c * (Number(row.grain) || 0);
+    const df = c * (Number(row.forage) || 0);
+    totalHead += c;
+    dailyGrain += dg;
+    dailyForage += df;
+    yrGrain += dg * days;
+    yrForage += df * days;
+    if (byRecipe[row.recipe] !== undefined) byRecipe[row.recipe] += dg * days;
+  });
+
+  const ingTotals = new Array(INGREDIENTS.length).fill(0);
+  state.recipes.forEach(rec => {
+    const kg = byRecipe[rec.code] || 0;
+    for (let i = 0; i < 9; i++) {
+      ingTotals[i] += kg * ((Number(rec.pct[i]) || 0) / 100);
+    }
+  });
+  const lucPct = Math.min(100, Math.max(0, Number(state.haySplitLucerne) || 0)) / 100;
+  ingTotals[9] = yrForage * lucPct;
+  ingTotals[10] = yrForage * (1 - lucPct);
+
+  return { totalHead, dailyGrain, dailyForage, yrGrain, yrForage, byRecipe, ingTotals };
+}
+
+function fmt(n, dec = 0) {
+  return (Number(n) || 0).toLocaleString("hu-HU", { minimumFractionDigits: dec, maximumFractionDigits: dec });
+}
+
+// Rendering
+function renderAll() {
+  renderDashboard();
+  renderLivestockYear("2026", "ls-2026");
+  renderLivestockYear("2027", "ls-2027");
+  renderRecipes();
+  renderFeedInv();
+  renderAnimalProd();
+  renderGardenPlan();
+  renderGardenLog();
+  renderGardenInv();
+  renderGardenHarvest();
+  renderProcessing();
+}
+
+function renderDashboard() {
+  const s26 = calcLivestockSummary(state.animals2026);
+  const s27 = calcLivestockSummary(state.animals2027);
+  const totalBeds = state.gardenPlan.reduce((a, b) => a + (Number(b.count) || 0), 0);
+  const totalArea = state.gardenPlan.reduce((a, b) => a + (Number(b.count) || 0) * (Number(b.len) || 0) * (Number(b.wid) || 0), 0);
+  const totalMilkProc = state.processing.filter(p => p.cat === "Tejfeldolgozás").reduce((a, b) => a + (Number(b.rawQty) || 0), 0);
+  const agingCount = state.processing.filter(p => p.status === "Érlelés alatt").length;
+
+  let critCount = 0;
+  const feedRowsHtml = INGREDIENTS.map((ing, idx) => {
+    const st = state.feedStock[idx] || { opening: 0, bought: 0, used: 0 };
+    const current = (Number(st.opening) || 0) + (Number(st.bought) || 0) - (Number(st.used) || 0);
+    const need26 = s26.ingTotals[idx];
+    const need27 = s27.ingTotals[idx];
+    const daily = need26 / 365;
+    const daysLeft = daily > 0 ? Math.floor(current / daily) : 999;
+    let badge = '<span class="badge badge-ok">RENDBEN</span>';
+    if (need26 > 0 && daysLeft < 14) {
+      badge = '<span class="badge badge-crit">KRITIKUS</span>';
+      critCount++;
+    } else if (need26 > 0 && daysLeft < 45) {
+      badge = '<span class="badge badge-warn">FIGYELEM</span>';
+    }
+    return `<tr>
+      <td><b>${ing}</b></td>
+      <td class="num">${fmt(need26, 0)}</td>
+      <td class="num">${fmt(need27, 0)}</td>
+      <td class="num"><b>${fmt(current, 0)}</b></td>
+      <td class="num">${need26 > 0 ? fmt(daysLeft, 0) + " nap" : "—"}</td>
+      <td class="center">${badge}</td>
+    </tr>`;
+  }).join("");
+
+  document.getElementById("dashKpis").innerHTML = `
+    <div class="kpi-card terra">
+      <div class="kpi-label">Éves abrakigény (2026 → 2027)</div>
+      <div class="kpi-val">${fmt(s26.yrGrain, 0)} kg</div>
+      <div class="kpi-sub">2027 terv: ${fmt(s27.yrGrain, 0)} kg | Kritikus készlet: ${critCount} tétel</div>
+    </div>
+    <div class="kpi-card amber">
+      <div class="kpi-label">Éves szálasigény (2026)</div>
+      <div class="kpi-val">${fmt(s26.yrForage, 0)} kg</div>
+      <div class="kpi-sub">Napi átlag: ${fmt(s26.yrForage / 365, 1)} kg/nap</div>
+    </div>
+    <div class="kpi-card">
+      <div class="kpi-label">Kertészet (2027 vetésterv)</div>
+      <div class="kpi-val">${fmt(totalBeds, 0)} ágyás</div>
+      <div class="kpi-sub">Hasznos felület: ${fmt(totalArea, 0)} m²</div>
+    </div>
+    <div class="kpi-card plum">
+      <div class="kpi-label">Feldolgozott tej & Érlelő</div>
+      <div class="kpi-val">${fmt(totalMilkProc, 0)} L tej</div>
+      <div class="kpi-sub">${agingCount} tétel érlelés alatt a pincében</div>
+    </div>
+  `;
+  document.getElementById("dashFeedBody").innerHTML = feedRowsHtml;
+
+  const activeProc = state.processing.filter(p => p.status === "Érlelés alatt" || p.status === "Kész / Raktáron");
+  document.getElementById("dashProcBody").innerHTML = activeProc.length
+    ? activeProc.map(p => {
+        const yld = p.rawQty > 0 ? (p.prodQty / p.rawQty) * 100 : 0;
+        const bCls = p.status === "Érlelés alatt" ? "badge-warn" : "badge-ok";
+        return `<tr>
+          <td><b>${p.batch || ""}</b></td>
+          <td>${p.date || ""}</td>
+          <td>${p.prod || ""}</td>
+          <td class="num"><b>${fmt(p.stock, 1)} ${p.prodUnit}</b></td>
+          <td class="num">${fmt(yld, 1)}%</td>
+          <td class="center"><span class="badge ${bCls}">${p.status}</span></td>
+          <td>${p.note || ""}</td>
+        </tr>`;
+      }).join("")
+    : `<tr><td colspan="7" class="center hint">Nincs érlelés alatt lévő vagy raktáron tartott tétel.</td></tr>`;
+}
+
+function renderLivestockYear(yr, containerId) {
+  const key = yr === "2026" ? "animals2026" : "animals2027";
+  const list = state[key];
+  const sum = calcLivestockSummary(list);
+  const recipeOpts = state.recipes.map(r => `<option value="${r.code}">${r.code}</option>`).join("");
+
+  const rowsHtml = list.map((row, idx) => {
+    const days = calcDays(row.from, row.to);
+    const dg = (Number(row.count) || 0) * (Number(row.grain) || 0);
+    const df = (Number(row.count) || 0) * (Number(row.forage) || 0);
+    return `<tr>
+      <td><input type="text" value="${row.species || ""}" onchange="updateLs('${key}',${idx},'species',this.value)" /></td>
+      <td><input type="text" value="${row.name || ""}" onchange="updateLs('${key}',${idx},'name',this.value)" /></td>
+      <td><input type="text" value="${row.stage || ""}" onchange="updateLs('${key}',${idx},'stage',this.value)" /></td>
+      <td><input type="number" step="1" value="${row.count}" onchange="updateLs('${key}',${idx},'count',+this.value)" /></td>
+      <td><input type="date" value="${row.from || ""}" onchange="updateLs('${key}',${idx},'from',this.value)" /></td>
+      <td><input type="date" value="${row.to || ""}" onchange="updateLs('${key}',${idx},'to',this.value)" /></td>
+      <td class="num">${days}</td>
+      <td><input type="number" step="0.05" value="${row.grain}" onchange="updateLs('${key}',${idx},'grain',+this.value)" /></td>
+      <td><input type="number" step="0.5" value="${row.forage}" onchange="updateLs('${key}',${idx},'forage',+this.value)" /></td>
+      <td><select onchange="updateLs('${key}',${idx},'recipe',this.value)">${recipeOpts.replace(`value="${row.recipe}"`, `value="${row.recipe}" selected`)}</select></td>
+      <td class="num"><b>${fmt(dg * days, 0)}</b></td>
+      <td class="num"><b>${fmt(df * days, 0)}</b></td>
+      <td><button class="btn btn-danger" onclick="delLs('${key}',${idx})">✕</button></td>
+    </tr>`;
+  }).join("");
+
+  document.getElementById(containerId).innerHTML = `
+    <div class="card">
+      <div class="card-header">
+        <h2>🐄 Állatcsoportok és takarmány-szükséglet (${yr})</h2>
+        <button class="btn btn-primary" onclick="addLs('${key}','${yr}')">+ Új állatcsoport</button>
+      </div>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Állatfaj</th><th>Csoport neve</th><th>Életszakasz</th><th class="num">Db</th>
+              <th>Mikortól</th><th>Meddig</th><th class="num">Nap</th>
+              <th class="num">Abrak/fő (kg)</th><th class="num">Szálas/fő (kg)</th><th>Recept</th>
+              <th class="num">Időszaki abrak (kg)</th><th class="num">Időszaki szálas (kg)</th><th></th>
+            </tr>
+          </thead>
+          <tbody>
+            ${rowsHtml}
+            <tr class="total-row">
+              <td colspan="3">ÖSSZESEN (${yr})</td>
+              <td class="num">${fmt(sum.totalHead, 0)}</td>
+              <td colspan="6"></td>
+              <td class="num">${fmt(sum.yrGrain, 0)} kg</td>
+              <td class="num">${fmt(sum.yrForage, 0)} kg</td>
+              <td></td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  `;
+}
+
+function updateLs(key, idx, field, val) {
+  state[key][idx][field] = val;
+  scheduleSave();
+  renderAll();
+}
+function addLs(key, yr) {
+  state[key].push({ species: "Szarvasmarha", name: "Új csoport", stage: "Felnőtt", count: 1, from: `${yr}-01-01`, to: `${yr}-12-31`, grain: 1.0, forage: 5.0, recipe: "MARHA_CGF" });
+  scheduleSave();
+  renderAll();
+}
+function delLs(key, idx) {
+  state[key].splice(idx, 1);
+  scheduleSave();
+  renderAll();
+}
+
+function renderRecipes() {
+  const s26 = calcLivestockSummary(state.animals2026);
+  const rows = state.recipes.map((r, rIdx) => {
+    const sumPct = r.pct.reduce((a, b) => a + (Number(b) || 0), 0);
+    const inputs = r.pct.map((p, i) => `<td><input type="number" step="1" value="${p}" onchange="updateRecipe(${rIdx},${i},+this.value)" /></td>`).join("");
+    return `<tr>
+      <td><b>${r.code}</b></td>
+      <td><input type="text" value="${r.name}" onchange="state.recipes[${rIdx}].name=this.value;scheduleSave();" /></td>
+      ${inputs}
+      <td class="num"><span class="badge ${sumPct === 100 ? 'badge-ok' : 'badge-crit'}">${sumPct}%</span></td>
+      <td class="num"><b>${fmt(s26.byRecipe[r.code] || 0, 0)} kg</b></td>
+    </tr>`;
+  }).join("");
+
+  document.getElementById("ls-recipes").innerHTML = `
+    <div class="card">
+      <div class="card-header">
+        <h2>⚖️ 100 kg-os abrakreceptek (%) – szerkeszthető</h2>
+        <div style="display:flex; align-items:center; gap:8px;">
+          <span class="hint">Lucerna aránya a szálasból (%):</span>
+          <input type="number" style="width:70px;" value="${state.haySplitLucerne}" onchange="state.haySplitLucerne=+this.value;scheduleSave();renderAll();" />
+        </div>
+      </div>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Kód</th><th>Megnevezés</th>
+              <th>Kukorica%</th><th>Árpa%</th><th>Búza%</th><th>Borsó%</th><th>Napraf.%</th>
+              <th>CGF%</th><th>Korpa%</th><th>Szója%</th><th>Premix%</th>
+              <th class="num">Össz%</th><th class="num">2026 igény</th>
+            </tr>
+          </thead>
+          <tbody>${rows}</tbody>
+        </table>
+      </div>
+    </div>
+  `;
+}
+
+function updateRecipe(rIdx, iIdx, val) {
+  state.recipes[rIdx].pct[iIdx] = val;
+  scheduleSave();
+  renderAll();
+}
+
+function renderFeedInv() {
+  const s26 = calcLivestockSummary(state.animals2026);
+  const rows = INGREDIENTS.map((ing, idx) => {
+    const st = state.feedStock[idx];
+    const curr = (Number(st.opening) || 0) + (Number(st.bought) || 0) - (Number(st.used) || 0);
+    const need = s26.ingTotals[idx];
+    const miss = Math.max(0, need - curr);
+    return `<tr>
+      <td><b>${ing}</b></td>
+      <td><input type="number" step="10" value="${st.opening}" onchange="state.feedStock[${idx}].opening=+this.value;scheduleSave();renderAll();" /></td>
+      <td><input type="number" step="10" value="${st.bought}" onchange="state.feedStock[${idx}].bought=+this.value;scheduleSave();renderAll();" /></td>
+      <td><input type="number" step="10" value="${st.used}" onchange="state.feedStock[${idx}].used=+this.value;scheduleSave();renderAll();" /></td>
+      <td class="num"><b>${fmt(curr, 0)} kg</b></td>
+      <td class="num">${fmt(need, 0)} kg</td>
+      <td class="num" style="color:${miss > 0 ? 'var(--red)' : 'var(--green)'}; font-weight:700;">${fmt(miss, 0)} kg</td>
+    </tr>`;
+  }).join("");
+
+  document.getElementById("ls-inv").innerHTML = `
+    <div class="card">
+      <div class="card-header"><h2>🌾 Termény leltár és éves hiány (2026 alapon)</h2></div>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Alapanyag</th><th class="num">Nyitó (kg)</th><th class="num">Beszerzett (kg)</th>
+              <th class="num">Kiadott (kg)</th><th class="num">Aktuális készlet</th>
+              <th class="num">2026 igény</th><th class="num">Beszerzendő hiány</th>
+            </tr>
+          </thead>
+          <tbody>${rows}</tbody>
+        </table>
+      </div>
+    </div>
+  `;
+}
+
+function renderAnimalProd() {
+  const rows = state.animalProd.map((r, idx) => `<tr>
+    <td><input type="date" value="${r.date}" onchange="state.animalProd[${idx}].date=this.value;scheduleSave();" /></td>
+    <td><input type="number" step="0.5" value="${r.masni}" onchange="state.animalProd[${idx}].masni=+this.value;scheduleSave();renderAnimalProd();" /></td>
+    <td><input type="number" step="0.5" value="${r.pantlika}" onchange="state.animalProd[${idx}].pantlika=+this.value;scheduleSave();renderAnimalProd();" /></td>
+    <td><input type="number" step="0.5" value="${r.ujtehen}" onchange="state.animalProd[${idx}].ujtehen=+this.value;scheduleSave();renderAnimalProd();" /></td>
+    <td><input type="number" step="0.5" value="${r.kecske}" onchange="state.animalProd[${idx}].kecske=+this.value;scheduleSave();renderAnimalProd();" /></td>
+    <td><input type="number" step="1" value="${r.tyuktojas}" onchange="state.animalProd[${idx}].tyuktojas=+this.value;scheduleSave();renderAnimalProd();" /></td>
+    <td><input type="number" step="1" value="${r.kacsatojas}" onchange="state.animalProd[${idx}].kacsatojas=+this.value;scheduleSave();renderAnimalProd();" /></td>
+    <td><input type="text" value="${r.note || ""}" onchange="state.animalProd[${idx}].note=this.value;scheduleSave();" /></td>
+    <td><button class="btn btn-danger" onclick="state.animalProd.splice(${idx},1);scheduleSave();renderAnimalProd();">✕</button></td>
+  </tr>`).join("");
+
+  const totMilk = state.animalProd.reduce((a, b) => a + (+b.masni || 0) + (+b.pantlika || 0) + (+b.ujtehen || 0) + (+b.kecske || 0), 0);
+  const totEggs = state.animalProd.reduce((a, b) => a + (+b.tyuktojas || 0) + (+b.kacsatojas || 0), 0);
+
+  document.getElementById("ls-prod").innerHTML = `
+    <div class="card">
+      <div class="card-header">
+        <h2>🥛 Napi tej- és tojástermelés (Össz. tej: ${fmt(totMilk, 1)} L | Tojás: ${fmt(totEggs, 0)} db)</h2>
+        <button class="btn btn-primary" onclick="state.animalProd.unshift({date:new Date().toISOString().slice(0,10),masni:0,pantlika:0,ujtehen:0,kecske:0,tyuktojas:0,kacsatojas:0,note:''});scheduleSave();renderAnimalProd();">+ Mai nap rögzítése</button>
+      </div>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Dátum</th><th class="num">Masni (L)</th><th class="num">Pántlika (L)</th>
+              <th class="num">Új tehén (L)</th><th class="num">Kecsketej (L)</th>
+              <th class="num">Tyúktojás (db)</th><th class="num">Kacsatojás (db)</th>
+              <th>Megjegyzés</th><th></th>
+            </tr>
+          </thead>
+          <tbody>${rows}</tbody>
+        </table>
+      </div>
+    </div>
+  `;
+}
+
+// Garden rendering
+function renderGardenPlan() {
+  let totBeds = 0, totM2 = 0, totDrip = 0, totComp = 0;
+  const rows = state.gardenPlan.map((g, idx) => {
+    const m2 = (Number(g.count) || 0) * (Number(g.len) || 0) * (Number(g.wid) || 0);
+    const dripM = (Number(g.count) || 0) * (Number(g.len) || 0) * (Number(g.drip) || 0);
+    const compL = m2 * (Number(g.comp) || 0);
+    totBeds += Number(g.count) || 0;
+    totM2 += m2;
+    totDrip += dripM;
+    totComp += compL;
+    return `<tr>
+      <td><input type="text" value="${g.bed}" onchange="state.gardenPlan[${idx}].bed=this.value;scheduleSave();renderAll();" /></td>
+      <td><input type="text" value="${g.area}" onchange="state.gardenPlan[${idx}].area=this.value;scheduleSave();" /></td>
+      <td><input type="number" step="1" value="${g.count}" onchange="state.gardenPlan[${idx}].count=+this.value;scheduleSave();renderAll();" /></td>
+      <td><input type="number" step="1" value="${g.len}" onchange="state.gardenPlan[${idx}].len=+this.value;scheduleSave();renderAll();" /></td>
+      <td class="num">${fmt(m2, 0)} m²</td>
+      <td><select onchange="state.gardenPlan[${idx}].type=this.value;scheduleSave();">
+        <option ${g.type === 'Főkultúra' ? 'selected' : ''}>Főkultúra</option>
+        <option ${g.type === 'Másodvetemény' ? 'selected' : ''}>Másodvetemény</option>
+      </select></td>
+      <td><input type="text" value="${g.crop}" onchange="state.gardenPlan[${idx}].crop=this.value;scheduleSave();" /></td>
+      <td><input type="date" value="${g.sow || ''}" onchange="state.gardenPlan[${idx}].sow=this.value;scheduleSave();" /></td>
+      <td><input type="date" value="${g.harv || ''}" onchange="state.gardenPlan[${idx}].harv=this.value;scheduleSave();" /></td>
+      <td class="num">${fmt(dripM, 0)} m</td>
+      <td class="num">${fmt(compL, 0)} L</td>
+      <td><button class="btn btn-danger" onclick="state.gardenPlan.splice(${idx},1);scheduleSave();renderAll();">✕</button></td>
+    </tr>`;
+  }).join("");
+
+  document.getElementById("gd-plan").innerHTML = `
+    <div class="card">
+      <div class="card-header">
+        <h2>🗺️ Biointenzív vetésterv (Össz: ${totBeds} ágyás | ${fmt(totM2,0)} m² | ${fmt(totComp/1000,1)} m³ komposzt)</h2>
+        <button class="btn btn-primary" onclick="state.gardenPlan.push({bed:'Új ágyás',area:'1. Terület',count:1,len:16,wid:0.75,type:'Főkultúra',crop:'',sow:'2027-04-01',harv:'2027-06-15',end:'2027-09-30',drip:2,comp:8});scheduleSave();renderAll();">+ Új vetéssor</button>
+      </div>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Ágyás</th><th>Terület</th><th class="num">Ágyás db</th><th class="num">Hossz (m)</th>
+              <th class="num">Felület</th><th>Kultúra</th><th>Növény</th><th>Vetés</th><th>Szüret</th>
+              <th class="num">Csepegtető</th><th class="num">Komposzt</th><th></th>
+            </tr>
+          </thead>
+          <tbody>${rows}</tbody>
+        </table>
+      </div>
+    </div>
+  `;
+}
+
+function renderGardenLog() {
+  const itemOpts = state.gardenInv.map(i => `<option value="${i.name}">${i.name}</option>`).join("");
+  const rows = state.gardenLog.map((l, idx) => `<tr>
+    <td><input type="date" value="${l.date}" onchange="state.gardenLog[${idx}].date=this.value;scheduleSave();" /></td>
+    <td><input type="text" value="${l.bed}" onchange="state.gardenLog[${idx}].bed=this.value;scheduleSave();" /></td>
+    <td><input type="text" value="${l.work}" onchange="state.gardenLog[${idx}].work=this.value;scheduleSave();" /></td>
+    <td><input type="number" step="0.5" value="${l.hours}" onchange="state.gardenLog[${idx}].hours=+this.value;scheduleSave();" /></td>
+    <td><select onchange="state.gardenLog[${idx}].item=this.value;scheduleSave();renderGardenInv();"><option value="">— Nincs input —</option>${itemOpts.replace(`value="${l.item}"`, `value="${l.item}" selected`)}</select></td>
+    <td><input type="number" step="1" value="${l.qty}" onchange="state.gardenLog[${idx}].qty=+this.value;scheduleSave();renderGardenInv();" /></td>
+    <td><input type="text" value="${l.note || ''}" onchange="state.gardenLog[${idx}].note=this.value;scheduleSave();" /></td>
+    <td><button class="btn btn-danger" onclick="state.gardenLog.splice(${idx},1);scheduleSave();renderGardenLog();renderGardenInv();">✕</button></td>
+  </tr>`).join("");
+
+  document.getElementById("gd-log").innerHTML = `
+    <div class="card">
+      <div class="card-header">
+        <h2>🛠️ Ágyás munka- és inputnapló (automatikusan levonódik a Kertészeti Leltárból)</h2>
+        <button class="btn btn-primary" onclick="state.gardenLog.unshift({date:new Date().toISOString().slice(0,10),bed:'T1-01..06',work:'Ápolás',hours:1,item:'',qty:0,note:''});scheduleSave();renderGardenLog();">+ Új munkanapló</button>
+      </div>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>Dátum</th><th>Ágyás</th><th>Munkafolyamat</th><th class="num">Munkaidő (óra)</th><th>Kijuttatott input</th><th class="num">Mennyiség</th><th>Megjegyzés</th><th></th></tr></thead>
+          <tbody>${rows}</tbody>
+        </table>
+      </div>
+    </div>
+  `;
+}
+
+function renderGardenInv() {
+  const rows = state.gardenInv.map((item, idx) => {
+    const used = state.gardenLog.filter(l => l.item === item.name).reduce((a, b) => a + (Number(b.qty) || 0), 0);
+    const curr = (Number(item.opening) || 0) + (Number(item.bought) || 0) - used;
+    const badge = curr <= 0 ? '<span class="badge badge-crit">ELFOGYOTT</span>' : (curr <= item.min ? '<span class="badge badge-warn">RENDELENDŐ</span>' : '<span class="badge badge-ok">RENDBEN</span>');
+    return `<tr>
+      <td><b>${item.name}</b></td>
+      <td class="center">${item.unit}</td>
+      <td><input type="number" value="${item.opening}" onchange="state.gardenInv[${idx}].opening=+this.value;scheduleSave();renderGardenInv();" /></td>
+      <td><input type="number" value="${item.bought}" onchange="state.gardenInv[${idx}].bought=+this.value;scheduleSave();renderGardenInv();" /></td>
+      <td class="num">${fmt(used, 1)}</td>
+      <td class="num"><b>${fmt(curr, 1)} ${item.unit}</b></td>
+      <td class="center">${badge}</td>
+    </tr>`;
+  }).join("");
+
+  document.getElementById("gd-inv").innerHTML = `
+    <div class="card">
+      <div class="card-header"><h2>📦 Kertészeti anyagkészlet</h2></div>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>Tétel</th><th class="center">Me.</th><th class="num">Nyitó</th><th class="num">Beszerzett</th><th class="num">Felhasznált (Naplóból)</th><th class="num">Aktuális készlet</th><th class="center">Státusz</th></tr></thead>
+          <tbody>${rows}</tbody>
+        </table>
+      </div>
+    </div>
+  `;
+}
+
+function renderGardenHarvest() {
+  const rows = state.gardenHarvest.map((h, idx) => `<tr>
+    <td><input type="date" value="${h.date}" onchange="state.gardenHarvest[${idx}].date=this.value;scheduleSave();" /></td>
+    <td><input type="text" value="${h.crop}" onchange="state.gardenHarvest[${idx}].crop=this.value;scheduleSave();" /></td>
+    <td><input type="number" step="0.5" value="${h.qty}" onchange="state.gardenHarvest[${idx}].qty=+this.value;scheduleSave();renderGardenHarvest();" /></td>
+    <td><input type="text" value="${h.unit}" onchange="state.gardenHarvest[${idx}].unit=this.value;scheduleSave();" /></td>
+    <td><input type="text" value="${h.note || ''}" onchange="state.gardenHarvest[${idx}].note=this.value;scheduleSave();" /></td>
+    <td><button class="btn btn-danger" onclick="state.gardenHarvest.splice(${idx},1);scheduleSave();renderGardenHarvest();">✕</button></td>
+  </tr>`).join("");
+
+  const totKg = state.gardenHarvest.filter(h => h.unit === "kg").reduce((a, b) => a + (Number(b.qty) || 0), 0);
+  document.getElementById("gd-harv").innerHTML = `
+    <div class="card">
+      <div class="card-header">
+        <h2>🧺 Szüreti napló (Összesen: ${fmt(totKg, 1)} kg)</h2>
+        <button class="btn btn-primary" onclick="state.gardenHarvest.unshift({date:new Date().toISOString().slice(0,10),crop:'',qty:0,unit:'kg',note:''});scheduleSave();renderGardenHarvest();">+ Új szüret</button>
+      </div>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>Dátum</th><th>Növény</th><th class="num">Mennyiség</th><th>Me.</th><th>Megjegyzés</th><th></th></tr></thead>
+          <tbody>${rows}</tbody>
+        </table>
+      </div>
+    </div>
+  `;
+}
+
+// Processing rendering
+function renderProcessing() {
+  const cats = ["Tejfeldolgozás", "Húsfeldolgozás", "Zöldség/Gyümölcs tartósítás", "Tészta / Pékség", "Sör / Cefre", "Egyéb"];
+  const stats = ["Érlelés alatt", "Kész / Raktáron", "Értékesítve", "Saját fogyasztás"];
+
+  document.getElementById("procBody").innerHTML = state.processing.map((p, idx) => {
+    const yld = p.rawQty > 0 ? (p.prodQty / p.rawQty) * 100 : 0;
+    const ratio = p.prodQty > 0 ? (p.rawQty / p.prodQty) : 0;
+    return `<tr>
+      <td><input type="text" value="${p.batch}" onchange="state.processing[${idx}].batch=this.value;scheduleSave();" /></td>
+      <td><input type="date" value="${p.date}" onchange="state.processing[${idx}].date=this.value;scheduleSave();" /></td>
+      <td><select onchange="state.processing[${idx}].cat=this.value;scheduleSave();renderDashboard();">${cats.map(c => `<option ${p.cat===c?'selected':''}>${c}</option>`).join("")}</select></td>
+      <td><input type="text" value="${p.raw}" onchange="state.processing[${idx}].raw=this.value;scheduleSave();" /></td>
+      <td><input type="number" step="0.5" value="${p.rawQty}" onchange="state.processing[${idx}].rawQty=+this.value;scheduleSave();renderAll();" /></td>
+      <td><input type="text" style="width:46px;" value="${p.rawUnit}" onchange="state.processing[${idx}].rawUnit=this.value;scheduleSave();" /></td>
+      <td><input type="text" value="${p.prod}" onchange="state.processing[${idx}].prod=this.value;scheduleSave();renderDashboard();" /></td>
+      <td><input type="number" step="0.1" value="${p.prodQty}" onchange="state.processing[${idx}].prodQty=+this.value;scheduleSave();renderAll();" /></td>
+      <td><input type="text" style="width:46px;" value="${p.prodUnit}" onchange="state.processing[${idx}].prodUnit=this.value;scheduleSave();" /></td>
+      <td class="num"><b>${fmt(yld, 1)}%</b></td>
+      <td class="num">${fmt(ratio, 2)}</td>
+      <td><select onchange="state.processing[${idx}].status=this.value;scheduleSave();renderDashboard();">${stats.map(s => `<option ${p.status===s?'selected':''}>${s}</option>`).join("")}</select></td>
+      <td><input type="number" step="0.1" value="${p.stock}" onchange="state.processing[${idx}].stock=+this.value;scheduleSave();renderDashboard();" /></td>
+      <td><input type="text" value="${p.note || ''}" onchange="state.processing[${idx}].note=this.value;scheduleSave();renderDashboard();" /></td>
+      <td><button class="btn btn-danger" onclick="state.processing.splice(${idx},1);scheduleSave();renderAll();">✕</button></td>
+    </tr>`;
+  }).join("");
+}
+
+function addProcessingRow() {
+  const num = String(state.processing.length + 1).padStart(3, "0");
+  state.processing.unshift({
+    batch: `FD-2026-${num}`,
+    date: new Date().toISOString().slice(0, 10),
+    cat: "Tejfeldolgozás",
+    raw: "Nyers tehéntej",
+    rawQty: 20,
+    rawUnit: "L",
+    prod: "Új tejtermék",
+    prodQty: 2.2,
+    prodUnit: "kg",
+    status: "Érlelés alatt",
+    stock: 2.2,
+    note: ""
+  });
+  scheduleSave();
+  renderAll();
+}
+
+// Navigation
+function switchTab(tabId) {
+  document.querySelectorAll(".tab-btn").forEach(b => b.classList.toggle("active", b.dataset.tab === tabId));
+  document.querySelectorAll(".tab-panel").forEach(p => p.classList.toggle("active", p.id === "tab-" + tabId));
+}
+
+function switchSub(parentTab, subId) {
+  const parent = document.getElementById("tab-" + parentTab);
+  parent.querySelectorAll(".sub-btn").forEach(b => b.classList.toggle("active", b.dataset.sub === subId));
+  parent.querySelectorAll(".sub-panel").forEach(p => p.style.display = (p.id === subId ? "block" : "none"));
+}
+
+// Cloud Modal Actions
+function openCloudModal() {
+  document.getElementById("scriptUrlInput").value = scriptUrl;
+  const st = document.getElementById("modalStatus");
+  st.className = "status-msg";
+  document.getElementById("cloudModal").classList.add("open");
+}
+
+function closeCloudModal() {
+  document.getElementById("cloudModal").classList.remove("open");
+}
+
+async function saveAndTestCloud() {
+  const url = document.getElementById("scriptUrlInput").value.trim();
+  const st = document.getElementById("modalStatus");
+  if (!url.startsWith("https://script.google.com/") || !url.endsWith("/exec")) {
+    st.className = "status-msg show err";
+    st.textContent = "Hibás link formátum! A linknek https://script.google.com/... kezdetűnek és /exec végűnek kell lennie.";
+    return;
+  }
+
+  st.className = "status-msg show ok";
+  st.textContent = "Kapcsolat tesztelése...";
+
+  try {
+    const getRes = await fetch(url);
+    const remote = await getRes.json();
+
+    scriptUrl = url;
+    localStorage.setItem("tanya_script_url", scriptUrl);
+
+    if (remote && remote.animals2026) {
+      state = Object.assign(getDefaultState(), remote);
+      localStorage.setItem("tanya_state_v2", JSON.stringify(state));
+      renderAll();
+      st.className = "status-msg show ok";
+      st.textContent = "Sikeres csatlakozás! A Google Táblázatban már volt mentett adat, sikeresen betöltöttük.";
+    } else {
+      const postRes = await fetch(url, {
+        method: "POST",
+        headers: { "Content-Type": "text/plain;charset=utf-8" },
+        body: JSON.stringify(state)
+      });
+      const pData = await postRes.json();
+      if (pData && pData.status === "ok") {
+        st.className = "status-msg show ok";
+        st.textContent = "Sikeres csatlakozás! Az adatbázis feltöltve a Google Táblázatodba, innentől automatikusan ment.";
+      } else {
+        throw new Error(pData.message || "Ismeretlen válasz");
+      }
+    }
+    setSyncBadge("connected", "🟢 Felhő szinkron aktív");
+  } catch (err) {
+    st.className = "status-msg show err";
+    st.textContent = "Nem sikerült kapcsolódni: ellenőrizd, hogy a közzétételnél a 'Hozzáféréssel rendelkezők: Bárki' opciót választottad-e! (" + err.message + ")";
+    setSyncBadge("error", "🔴 Szinkron hiba");
+  }
+}
+
+function disconnectCloud() {
+  scriptUrl = "";
+  localStorage.removeItem("tanya_script_url");
+  document.getElementById("scriptUrlInput").value = "";
+  setSyncBadge("", "⚪ Helyi mód (Felhő beállítás)");
+  closeCloudModal();
+}
+
+function copyScriptCode() {
+  navigator.clipboard.writeText(APPS_SCRIPT_SOURCE).then(() => {
+    alert("Az Apps Script kód a vágólapra másolva! Illeszd be a Google Táblázat Bővítmények → Apps Script ablakába.");
+  });
+}
+
+function copyShareLink() {
+  if (!scriptUrl) {
+    alert("Előbb állítsd be a Google Táblázat linket!");
+    openCloudModal();
+    return;
+  }
+  const base = window.location.origin + window.location.pathname;
+  const full = base + "?url=" + encodeURIComponent(scriptUrl);
+  navigator.clipboard.writeText(full).then(() => {
+    alert("A kész, összekapcsolt link a vágólapra másolva! Ha ezt megnyitod a másik telefonon, azonnal csatlakozik ugyanehhez a Google Táblázathoz.");
+  });
+}
+
+function exportJson() {
+  const blob = new Blob([JSON.stringify(state, null, 2)], { type: "application/json" });
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(blob);
+  a.download = "tanyasi_gazdasagiranyito_mentes_" + new Date().toISOString().slice(0, 10) + ".json";
+  a.click();
+}
+
+function importJson(ev) {
+  const file = ev.target.files[0];
+  if (!file) return;
+  const reader = new FileReader();
+  reader.onload = () => {
+    try {
+      const parsed = JSON.parse(reader.result);
+      if (!parsed || !parsed.animals2026) throw new Error("Érvénytelen fájlformátum");
+      state = Object.assign(getDefaultState(), parsed);
+      scheduleSave();
+      renderAll();
+      alert("A mentés sikeresen visszatöltve!");
+    } catch (e) {
+      alert("Hiba a fájl beolvasásakor: " + e.message);
+    }
+  };
+  reader.readAsText(file);
+}
+
+function resetDefaults() {
+  if (!confirm("Biztosan visszaállítod az alapértelmezett mintaadatokat?")) return;
+  state = getDefaultState();
+  scheduleSave();
+  renderAll();
+}
+
+// Init
+initStorage();
+renderAll();
+if (scriptUrl) {
+  setSyncBadge("connected", "🟢 Felhő szinkron aktív");
+  manualPull(true);
+} else {
+  setSyncBadge("", "⚪ Helyi mód (Felhő beállítás)");
+}
+</script>
+</body>
+</html>
